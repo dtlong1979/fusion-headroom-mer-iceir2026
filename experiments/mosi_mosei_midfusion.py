@@ -33,13 +33,13 @@ class MidFusionLSTM(nn.Module):
             outs.append(h)
         return self.head(self.drop_out(torch.cat(outs, dim=-1)))
 
-def train_mid(x_tr, y_tr, m_tr, x_te, y_te, m_te, dims, num_classes, seed, epochs=50, patience=8, lr=0.001, hidden=100, dropout=0.5, val_frac=0.2):
+def train_mid(x_tr, y_tr, m_tr, x_te, y_te, m_te, dims, num_classes, seed, epochs=50, patience=8, lr=0.001, hidden=100, dropout=0.5, val_frac=0.2, model_cls=None):
     torch.manual_seed(seed)
     np.random.seed(seed)
     order = np.random.permutation(len(x_tr))
     n_val = max(1, int(round(val_frac * len(x_tr))))
     val_idx, fit_idx = (order[:n_val], order[n_val:])
-    model = MidFusionLSTM(dims, num_classes, hidden=hidden, dropout=dropout)
+    model = (model_cls or MidFusionLSTM)(dims, num_classes, hidden=hidden, dropout=dropout)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     lens = m_tr.sum(1).long().clamp(min=1)
     xf, yf, mf, lf = (x_tr[fit_idx], y_tr[fit_idx], m_tr[fit_idx], lens[fit_idx])

@@ -37,9 +37,7 @@ def main() -> int:
         subprocess.run(['git', 'clone', '--depth', '1', REPO, str(src)], check=True, env=env)
     head = subprocess.run(['git', '-C', str(src), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
     if head != COMMIT:
-        print(f'\nnote: clone is at {head[:12]}, not the recorded {COMMIT[:12]}.')
-        print('      the digest check below is what actually decides whether the')
-        print('      files match what the experiments were run on.')
+        print(f'\nclone is at {head[:12]}, not the recorded {COMMIT[:12]}; the digest check below decides')
     for rel in COPY:
         shutil.copy2(src / rel, dest / Path(rel).name)
         print(f'copied  {Path(rel).name}')
@@ -64,11 +62,7 @@ def main() -> int:
     if not args.keep_clone:
         shutil.rmtree(src, ignore_errors=True)
         print(f'\nremoved the working clone ({src.name}); pass --keep-clone to keep it')
-    print(f'\nfeatures are in {dest}\n\nRun, for example:\n')
-    print(f"  python experiments/iemocap_context.py --pickle {dest / 'IEMOCAP_features_raw.pkl'} --seeds 1 --out {dest / 'trial_iemocap_context.json'}")
-    print(f"  python experiments/mosi_mosei_headroom.py --mosi-root {dest} --mosei-file {dest / 'unimodal_mosei_3way.pickle'} --out {dest / 'trial_mosi_mosei.json'}")
-    print("\n(set PYTHONPATH to the repo's src/ directory, or run from the repo root")
-    print(" with PYTHONPATH=src on Unix / $env:PYTHONPATH='src' in PowerShell)")
+    print(f'\nfeatures are in {dest}')
     return 1 if bad else 0
 if __name__ == '__main__':
     sys.exit(main())
